@@ -11,21 +11,25 @@
 #   sbatch cluster/run_rain_INCA_preprocessing.sh [config] [product]
 #   nohup bash cluster/run_rain_INCA_preprocessing.sh [config] [product] > runs/inca_rain.log 2>&1 &
 # product: rainmaps | composite | all (default all). Run from /home/lironha/FlashFloodsIsrael.
-# Environment overrides: CONDA_ENV (default flashfloods), CONDA_SH (path to conda.sh).
+# Environment overrides: CONDA_ENV (conda env to activate; default: the python on PATH), CONDA_SH.
 
 PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$PROJECT_DIR" || exit 1
 mkdir -p runs
 
-CONDA_SH="${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}"
-if [ -f "$CONDA_SH" ]; then
-    source "$CONDA_SH"
-    conda activate "${CONDA_ENV:-flashfloods}" || exit 1
-else
-    echo "conda.sh not found at $CONDA_SH - using the python on PATH: $(command -v python)"
+# h2o has no Slurm and its default python (/opt/conda/envs/iacpy3_2025) already has every package needed.
+# To use another conda env: CONDA_ENV=<name> bash cluster/run_rain_INCA_preprocessing.sh ...
+if [ -n "$CONDA_ENV" ]; then
+    source "${CONDA_SH:-/opt/conda/etc/profile.d/conda.sh}"
+    conda activate "$CONDA_ENV" || exit 1
 fi
+echo "python: $(command -v python)"
 
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
+# GDAL (used by geopandas to read the shapefile) looks for proj.db in a folder that does not exist in the h2o
+# env; point it at pyproj's own PROJ data (pyproj itself works and does the actual reprojection).
+PROJ_DIR="$(python -c 'import pyproj; print(pyproj.datadir.get_data_dir())' 2>/dev/null)"
+[ -n "$PROJ_DIR" ] && export PROJ_DATA="$PROJ_DIR" PROJ_LIB="$PROJ_DIR"
 
 CONFIG_PATH="${1:-configs/model2/rain_INCA_preprocessing.yml}"
 PRODUCT="${2:-all}"

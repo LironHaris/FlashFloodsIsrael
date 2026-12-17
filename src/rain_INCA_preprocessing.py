@@ -31,7 +31,8 @@ Pipeline (per product):
    wettest hour with the basins on top.
 
 Input files can be plain files under the product's rain_dir (any sub-folder layout) or members of
-uncompressed .tar archives under it (read in place, no extraction).
+uncompressed .tar archives under it (read in place), or members of compressed .tar.gz archives (each
+archive streamed once, start to end, in parallel - no extraction; RainMaps comes as <year>_data.tar.gz).
 
 Run:
   python src/rain_INCA_preprocessing.py --config configs/model2/rain_INCA_preprocessing.yml --product rainmaps
@@ -163,7 +164,10 @@ def build_file_index(root, file_regex, only_subdir=None):
     """
     Index every radar file under root whose name matches file_regex (group 1 = 12-digit UTC stamp).
     A source is a path (plain file) or (archive_path, data_offset, size) for a member of an uncompressed tar.
-    Returns (index {Timestamp: source}, prefix Counter of all *<stamp>.asc.gz names seen, n_duplicates).
+    Compressed archives (.tar.gz, e.g. RainMaps <year>_data.tar.gz) cannot be read member by member; they are
+    returned separately and streamed once each by process_archives().
+    Returns (index {Timestamp: source}, prefix Counter of all *<stamp>.asc.gz names seen, n_duplicates,
+             list of compressed archive paths).
     only_subdir: walk only root/only_subdir when it exists (fast look-up of one day).
     """
     pattern = re.compile(file_regex)
@@ -204,12 +208,64 @@ def build_file_index(root, file_regex, only_subdir=None):
             else:
                 add(name, path)
 
-    if compressed_tars:
-        raise RuntimeError(
-            f"{len(compressed_tars)} compressed tar archive(s) under {walk_root} (e.g. {compressed_tars[0]}). "
-            "Reading single members from a compressed archive means decompressing it from the start every "
-            "time. Extract them once (tar -xf <archive> -C <folder on /data42>) and point rain_dir there.")
-    return index, prefixes, duplicates
+    return index, prefixes, duplicates, sorted(compressed_tars)
+
+
+def _stamp_of(name, pattern):
+    m = pattern.match(name)
+    return pd.Timestamp(pd.to_datetime(m.group(1), format='%Y%m%d%H%M')) if m else None
+
+
+def _process_archive(args):
+    """
+    Stream one compressed archive start to end (each member decompressed once) and average every matching
+    grid. Returns (archive, {stamp: (n_basins, 3) stats}, set of unreadable stamps, prefix Counter, n_dup).
+    """
+    archive, file_regex = args
+    pattern = re.compile(file_regex)
+    stats, bad, prefixes, dup = {}, set(), Counter(), 0
+    with tarfile.open(archive, 'r:*') as tar:
+        for member in tar:
+            if not member.isfile():
+                continue
+            name = os.path.basename(member.name)
+            m_any = STAMP_RE.match(name)
+            if m_any:
+                prefixes[m_any.group(1)] += 1
+            stamp = _stamp_of(name, pattern)
+            if stamp is None:
+                continue
+            if stamp in stats or stamp in bad:
+                dup += 1
+                continue
+            arr = parse_rain_grid(tar.extractfile(member).read(), f"{archive}:{member.name}",
+                                  _WORKER['n'], _WORKER['threshold'])
+            if arr is None:
+                bad.add(stamp)
+            else:
+                stats[stamp] = basin_stats(arr, _WORKER['weights'])
+    return archive, stats, bad, prefixes, dup
+
+
+def fetch_grids_from_archives(archives, file_regex, stamps, n, threshold):
+    """{stamp: grid} for the wanted stamps, streaming only as far as needed (archives named by year first)."""
+    pattern = re.compile(file_regex)
+    wanted, found = set(stamps), {}
+    years = {str(s.year) for s in stamps}
+    ordered = sorted(archives, key=lambda a: not any(os.path.basename(a).startswith(y) for y in years))
+    for archive in ordered:
+        with tarfile.open(archive, 'r:*') as tar:
+            for member in tar:
+                if not member.isfile():
+                    continue
+                stamp = _stamp_of(os.path.basename(member.name), pattern)
+                if stamp in wanted and stamp not in found:
+                    arr = parse_rain_grid(tar.extractfile(member).read(), member.name, n, threshold)
+                    if arr is not None:
+                        found[stamp] = arr
+                    if len(found) == len(wanted):
+                        return found
+    return found
 
 
 # --------------------------------------------------------------------------------
@@ -226,9 +282,33 @@ def _warn(msg, limit=10):
         print("[WARNING] further read warnings from this process suppressed")
 
 
+def parse_rain_grid(data, label, n, threshold):
+    """Gzipped text bytes -> float32 (n x n) grid; NaN for negative (missing) values. None if unusable."""
+    if not data:
+        _warn(f"{label}: empty file")
+        return None
+    try:
+        arr = pd.read_csv(io.BytesIO(data), sep=' ', header=None, dtype=np.float32,
+                          compression='gzip').to_numpy()
+    except Exception as e:
+        _warn(f"could not read {label}: {e}")
+        return None
+    if arr.shape != (n, n):
+        _warn(f"{label}: shape {arr.shape}, expected ({n}, {n}) - skipped")
+        return None
+    arr[arr < 0] = np.nan
+    if threshold > 0:
+        arr[arr < threshold] = 0.0
+    return arr
+
+
 def read_rain_grid(source, n, threshold):
-    """One radar grid as float32 (n x n); NaN for negative (missing) values. None if missing/unreadable."""
+    """One radar grid from a source (path, uncompressed-tar member, or an already read array). None if missing."""
     if source is None:
+        return None
+    if isinstance(source, np.ndarray):
+        return source
+    if not isinstance(source, (str, tuple)):     # archive markers: not readable one by one
         return None
     try:
         if isinstance(source, tuple):
@@ -241,21 +321,10 @@ def read_rain_grid(source, n, threshold):
             with open(source, 'rb') as f:
                 data = f.read()
             label = source
-        if not data:
-            _warn(f"{label}: empty file")
-            return None
-        arr = pd.read_csv(io.BytesIO(data), sep=' ', header=None, dtype=np.float32,
-                          compression='gzip').to_numpy()
-    except Exception as e:
+    except OSError as e:
         _warn(f"could not read {source}: {e}")
         return None
-    if arr.shape != (n, n):
-        _warn(f"{label}: shape {arr.shape}, expected ({n}, {n}) - skipped")
-        return None
-    arr[arr < 0] = np.nan
-    if threshold > 0:
-        arr[arr < threshold] = 0.0
-    return arr
+    return parse_rain_grid(data, label, n, threshold)
 
 
 def basin_stats(arr, weights):
@@ -277,6 +346,8 @@ def basin_stats(arr, weights):
 
 
 _WORKER = {}
+_FROM_ARCHIVE = object()     # index marker: stats already computed while streaming a .tar.gz
+_BAD_IN_ARCHIVE = object()   # index marker: member present in a .tar.gz but unreadable
 
 
 def _init_worker(weights, n, threshold):
@@ -432,10 +503,14 @@ def run_map_hour(config, product, hour_end):
     pcfg, _, reports_dir, grid, shapes_itm, weights, _ = prepare(config, product)
     hour_end = pd.Timestamp(hour_end).ceil('h')
     day_dir = (hour_end - STEP).strftime('%Y/%m/%d')     # fast path for the YYYY/MM/DD layout
-    index, _, _ = build_file_index(pcfg['rain_dir'], pcfg['file_regex'], only_subdir=day_dir)
+    threshold = float(config.get('rain_threshold_mm') or 0)
+    index, _, _, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'], only_subdir=day_dir)
     if not any(s in index for s in hour_window(hour_end)):      # other layout / tars: full index
-        index, _, _ = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
-    map_hour(product, hour_end, index, grid, shapes_itm, weights, float(config.get('rain_threshold_mm') or 0),
+        index, _, _, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
+    if archives and not any(s in index for s in hour_window(hour_end)):
+        print(f"[{product}] reading the hour from {len(archives)} compressed archive(s) ...")
+        index = fetch_grids_from_archives(archives, pcfg['file_regex'], hour_window(hour_end), grid.n, threshold)
+    map_hour(product, hour_end, index, grid, shapes_itm, weights, threshold,
              reports_dir, config.get('basemap_file', DEFAULT_BASEMAP))
 
 
@@ -448,7 +523,37 @@ def process_product(config, product):
 
     # File index + which file-name prefixes (variables / durations) exist under the root
     print(f"[{product}] indexing {pcfg['rain_dir']} (regex {pcfg['file_regex']}) ...")
-    index, prefixes, duplicates = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
+    index, prefixes, duplicates, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
+    n_workers = int(config.get('num_workers') or 0) or int(os.environ.get('SLURM_CPUS_PER_TASK', os.cpu_count() or 1))
+    pool = ProcessPoolExecutor(max_workers=n_workers, initializer=_init_worker,
+                               initargs=(weights, grid.n, threshold))
+
+    # Compressed archives (RainMaps <year>_data.tar.gz): each streamed once, in parallel, grids averaged on the fly.
+    archive_stats = {}
+    if archives and (pcfg.get('start_date') or pcfg.get('end_date')):
+        # archives named <year>_... : stream only the years inside the requested period (+ the next one, which
+        # can hold the stamp Jan 1 00:00 closing the last hour)
+        y0 = pd.Timestamp(pcfg['start_date']).year if pcfg.get('start_date') else 0
+        y1 = pd.Timestamp(pcfg['end_date']).year + 1 if pcfg.get('end_date') else 9999
+        def _in_period(a):
+            m = re.match(r'(\d{4})', os.path.basename(a))
+            return m is None or y0 <= int(m.group(1)) <= y1
+        archives = [a for a in archives if _in_period(a)]
+    if archives:
+        print(f"[{product}] streaming {len(archives)} compressed archive(s) with {n_workers} workers ...")
+        for archive, stats_a, bad_a, prefixes_a, dup_a in pool.map(
+                _process_archive, [(a, pcfg['file_regex']) for a in archives]):
+            prefixes.update(prefixes_a)
+            for stamp, st in stats_a.items():
+                if stamp in index:
+                    duplicates += 1
+                else:
+                    index[stamp] = _FROM_ARCHIVE
+                    archive_stats[stamp] = st
+            for stamp in bad_a:
+                index.setdefault(stamp, _BAD_IN_ARCHIVE)
+            duplicates += dup_a
+            print(f"  {os.path.basename(archive)}: {len(stats_a)} grids, {len(bad_a)} unreadable")
     pd.DataFrame(sorted(prefixes.items()), columns=['file_prefix', 'n_files']).to_csv(
         os.path.join(reports_dir, 'file_prefixes.csv'), index=False)
     print(f"[{product}] {len(index)} matching 10-min files ({duplicates} duplicate stamps ignored). "
@@ -467,22 +572,26 @@ def process_product(config, product):
         pd.DataFrame(columns=['date'] + COLS_10MIN).to_csv(os.path.join(dir_10min, f"{gid}.csv"), index=False)
         pd.DataFrame(columns=['date'] + COLS_HOURLY).to_csv(os.path.join(dir_hourly, f"{gid}.csv"), index=False)
 
-    n_workers = int(config.get('num_workers') or 0) or int(os.environ.get('SLURM_CPUS_PER_TASK', os.cpu_count() or 1))
     basin_year, year_rows, missing_all = [], [], []
     wettest = (-1.0, None)     # (sum of basin hourly means, hour end)
 
     # Year block = (Jan 1 00:00, next Jan 1 00:00]: every hour HH:10..HH+1:00 stays inside one block.
     block_year = (timeline - STEP).year
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=_init_worker,
-                             initargs=(weights, grid.n, threshold)) as pool:
+    with pool:
         for year in np.unique(block_year):
             stamps = timeline[block_year == year]
             sources = [index.get(s) for s in stamps]
-            chunks = [sources[i:i + 144] for i in range(0, len(sources), 144)]
+            to_read = [None if (src is _FROM_ARCHIVE or src is _BAD_IN_ARCHIVE) else src for src in sources]
+            chunks = [to_read[i:i + 144] for i in range(0, len(to_read), 144)]
             results = list(tqdm(pool.map(_process_chunk, chunks), total=len(chunks),
                                 desc=f"{product} {year}", unit="day"))
             stats = np.concatenate([r[0] for r in results])           # (n_steps, B, 3)
             unreadable = sum(r[1] for r in results)
+            for i, (s, src) in enumerate(zip(stamps, sources)):
+                if src is _FROM_ARCHIVE:
+                    stats[i] = archive_stats.pop(s)
+                elif src is _BAD_IN_ARCHIVE:
+                    unreadable += 1
             hourly, n_valid, cov_min = to_hourly(stats)
             hour_ends = stamps[STEPS_PER_HOUR - 1::STEPS_PER_HOUR]
 
@@ -550,6 +659,9 @@ def process_product(config, product):
                    'pct_nan_hourly_mean']].to_string(index=False))
 
     if wettest[1] is not None and wettest[0] > 0:
+        window = hour_window(wettest[1])
+        if archives and any(index.get(s) is _FROM_ARCHIVE for s in window):
+            index = fetch_grids_from_archives(archives, pcfg['file_regex'], window, grid.n, threshold)
         map_hour(product, wettest[1], index, grid, shapes_itm, weights, threshold, reports_dir,
                  config.get('basemap_file', DEFAULT_BASEMAP))
     print(f"[{product}] series in {out_root}; reports in {reports_dir}\n")

@@ -11,7 +11,7 @@
 # start_date / end_date (UTC): empty = first / last file found. The timeline is extended to whole hours.
 inca_products:
   rainmaps:
-    rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/RainMaps/RAINMAPS_DATABASE_LEVEL_85_tar
+    rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/RainMaps/RAINMAPS_DATABASE_LEVEL_85_tar  # <year>_data.tar.gz, streamed
     file_regex: '^RM(?:_level85_)?(\d{12})\.asc\.gz$'     # 10-min RM only (not RM60min_ / RM24H_)
     start_date:
     end_date:
@@ -38,11 +38,11 @@ radar_lon_file: ./TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/RADlon.a
 # Cell values below this (mm / 10 min) are set to 0. IMS scripts use 0.05; 0 keeps the raw values.
 rain_threshold_mm: 0.0
 
-# --- Output (about 3 GB per product for the full record; point to /data42 if /home is short of space) ---
+# --- Output (about 3 GB per product for the full record) - on /data42: /home on h2o is full ---
 # <processed_inca_rain_dir>/<product>/10min/<gauge_id>.csv and .../hourly/<gauge_id>.csv
-processed_inca_rain_dir: ./data/processed/inca_rain_timeseries
+processed_inca_rain_dir: /data42/hydrolab/lironha/inca_rain/inca_rain_timeseries
 # <inca_reports_dir>/<product>/: NaN reports, maps, weights, file prefixes
-inca_reports_dir: ./data/processed/data quality reports/inca_rain
+inca_reports_dir: /data42/hydrolab/lironha/inca_rain/reports
 
-# Worker processes reading the grid files (0 = SLURM_CPUS_PER_TASK, else all CPUs).
-num_workers: 0
+# Worker processes reading the grid files (0 = SLURM_CPUS_PER_TASK, else all CPUs). h2o is shared: keep it modest.
+num_workers: 16
