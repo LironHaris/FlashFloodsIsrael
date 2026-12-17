@@ -29,5 +29,5 @@ mkdir -p runs
 
 # 6. ניתוח MSE על סט ה-test עם מודל מאומן (best_model.pt) + ביקורת שימוש בסט
 #    ללא אימון - דורש שהאימון עבור הקונפיג הזה כבר הושלם
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 python src/MSE_analysis_test.py --config "$CONFIG_PATH"

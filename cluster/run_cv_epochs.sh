@@ -8,7 +8,7 @@
 #SBATCH --time=72:00:00
 
 # Standalone k-fold CV of one config's fixed hyperparameters (no sweep, no early drop),
-# e.g. configs/cv_epochs_0_3.yml: every fold trains the full epochs to re-estimate avg_best_epoch.
+# e.g. configs/model0/cv_epochs_0_3.yml: every fold trains the full epochs to re-estimate avg_best_epoch.
 
 # 1. Activate Conda
 source /sci/labs/efratmorin/liron.haris/miniconda3/etc/profile.d/conda.sh
@@ -27,7 +27,7 @@ unset DISPLAY
 cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 mkdir -p runs
 
-CONFIG_PATH="${1:?Usage: sbatch run_cv_epochs.sh <config_path>, e.g. configs/cv_epochs_0_3.yml}"
+CONFIG_PATH="${1:?Usage: sbatch run_cv_epochs.sh <config_path>, e.g. configs/model0/cv_epochs_0_3.yml}"
 
 # 4. Authenticate via WANDB_API_KEY instead of ~/.netrc (see run_cv_sweep.sh)
 export WANDB_API_KEY="$(python -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1], encoding='utf-8'))['wandb_api_key'])" "$CONFIG_PATH")"

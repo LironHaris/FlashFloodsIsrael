@@ -40,8 +40,8 @@ def create_basin_splits(basin_records, output_dir, min_pct):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Write basin lists from the availability report.")
-    parser.add_argument("--config", type=str, default="configs/preprocess.yml",
-                        help="Preprocessing config (default configs/preprocess.yml).")
+    parser.add_argument("--config", type=str, default="configs/model0/preprocess.yml",
+                        help="Preprocessing config (default configs/model0/preprocess.yml).")
     args = parser.parse_args()
     with open(args.config, 'r', encoding='utf-8') as f:
         config = yaml.safe_load(f)

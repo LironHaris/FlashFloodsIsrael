@@ -18,7 +18,7 @@ if __name__ == "__main__":
                      "breakdown (CSVs + pie charts) and usage audit (basin-hour pairs used, "
                      "non-zero, prediction-threshold-crossed) for the top-N basins by train loss. "
                      "Train periods are clipped to start no earlier than hydrological year 2000.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     args = parser.parse_args()
     run_mse_analysis(args.config, 'train')

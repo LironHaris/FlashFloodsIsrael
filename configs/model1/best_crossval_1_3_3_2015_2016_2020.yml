@@ -1,7 +1,7 @@
 # Final model 1_3_3 (lead 3h): winning CV-sweep hyperparameters of cv_epochs_1_3_3.yml, trained from scratch on ALL
 # non-test years for epochs = avg_best_epoch (7) of the 50-epoch CV run. Test hydro-years: 2015, 2016, 2020.
-# Run: python src/train.py --config configs/best_crossval_1_3_3_2015_2016_2020.yml
-# Data: preprocessed per test set with configs/preprocess_test_2015_2016_2020.yml (run it first).
+# Run: python src/train.py --config configs/model1/best_crossval_1_3_3_2015_2016_2020.yml
+# Data: preprocessed per test set with configs/model0/preprocess_test_2015_2016_2020.yml (run it first).
 # --- Experiment configurations --------------------------------------------------------------------
 # parmeters to change when run on pc or cluster:
 # - device: cuda: 0 on cluster, cpu on pc

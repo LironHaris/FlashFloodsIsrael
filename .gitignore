@@ -212,5 +212,5 @@ data/
 runs/
 outputs/
 vscode/
-configs/config.yml
+configs/model0/config.yml
 TOOLS_FOR_READING_INCA_2026/

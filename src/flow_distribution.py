@@ -5,7 +5,7 @@ Description: Distribution of observed flow over basin-timestep pairs, split by t
              intervals): 'flow' (blue), 'normal' (green) and everything else (red) -
              any hour labeled neither, including hours with no label at all.
 
-             Input: the ALL-DATA preprocessed timeseries (configs/preprocess_all_data.yml -
+             Input: the ALL-DATA preprocessed timeseries (configs/model0/preprocess_all_data.yml -
              no test split, the full preprocess_dynamic_data.py pipeline incl. dry-year
              and nan_flow_days screening, written to its own *_all_data locations so no
              training data is touched).
@@ -24,7 +24,7 @@ Description: Distribution of observed flow over basin-timestep pairs, split by t
              (flow_distribution_all_data) when use_wandb is set.
 
 Usage:
-  python src/flow_distribution.py --config configs/preprocess_all_data.yml
+  python src/flow_distribution.py --config configs/model0/preprocess_all_data.yml
 """
 
 import argparse
@@ -236,7 +236,7 @@ def main(config):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Normalized-flow and per-month distributions of flow / normal / "
                                                  "other Flow_type timesteps.")
-    parser.add_argument("--config", type=str, default="configs/preprocess_all_data.yml",
-                        help="All-data preprocessing config (default configs/preprocess_all_data.yml).")
+    parser.add_argument("--config", type=str, default="configs/model0/preprocess_all_data.yml",
+                        help="All-data preprocessing config (default configs/model0/preprocess_all_data.yml).")
     args = parser.parse_args()
     main(load_config(args.config))

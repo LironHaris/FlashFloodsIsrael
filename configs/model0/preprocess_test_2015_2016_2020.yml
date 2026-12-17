@@ -1,6 +1,6 @@
 # Per-test-set preprocessing: test hydro-years 2015, 2016, 2020. Every output that depends on
-# the test window goes to its own *test_2015_2016_2020* location; used by configs/best_crossval_0_*_2015_2016_2020.yml.
-# Run: python src/preprocess_dynamic_data.py --config configs/preprocess_test_2015_2016_2020.yml
+# the test window goes to its own *test_2015_2016_2020* location; used by configs/model{0,1}/best_crossval_*_2015_2016_2020.yml.
+# Run: python src/preprocess_dynamic_data.py --config configs/model0/preprocess_test_2015_2016_2020.yml
 # Preprocessing configuration - independent of any model/training config.
 # Used by: preprocess_dynamic_data.py, preprocess_static_attributes.py,
 # flow_quality_check.py, screen_dry_years.py, nan_flow_days.py, basin_splits.py

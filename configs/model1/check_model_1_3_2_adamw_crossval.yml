@@ -13,7 +13,7 @@ run_dir: ./runs/model_comparisons/
 
 # single model to evaluate/plot
 model_configs:
-- configs/best_model_1_3_2_adamw_crossval.yml
+- configs/model1/best_model_1_3_2_adamw_crossval.yml
 
 model_labels:
 - best_model_1_3_2_adamw_crossval

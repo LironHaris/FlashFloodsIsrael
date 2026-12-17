@@ -814,7 +814,7 @@ def run_event_and_peaks_analysis(model_configs, model_labels, model_leads, share
         print(f"[INFO] [{label}] Wrote peaks analysis comparison summary to {peaks_summary_csv_path}")
 
 
-def main(comparison_config_path="configs/compare_model_0_leads.yml"):
+def main(comparison_config_path="configs/model0/compare_model_0_leads.yml"):
     comparison_config = load_config(comparison_config_path)
 
     model_config_paths = comparison_config['model_configs']
@@ -872,7 +872,7 @@ def main(comparison_config_path="configs/compare_model_0_leads.yml"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Compare multiple single-lead-time models on the same test split.")
-    parser.add_argument("--config", type=str, default="configs/compare_model_0_leads.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/compare_model_0_leads.yml",
                          help="Path to the comparison config YAML (lists model_configs to compare).")
     args = parser.parse_args()
     main(args.config)

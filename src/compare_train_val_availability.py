@@ -29,10 +29,10 @@ def load_config(yaml_path):
 
 
 LEAD_PAIRS = [
-    (0, 'configs/best_model_0_0.yml', 'configs/best_model_1_3_0_adamw_crossval_no_dry_years.yml'),
-    (1, 'configs/best_model_0_1.yml', 'configs/best_model_1_3_1_adamw_crossval_no_dry_years.yml'),
-    (2, 'configs/best_model_0_2.yml', 'configs/best_model_1_3_2_adamw_crossval_no_dry_years.yml'),
-    (3, 'configs/best_model_0_3.yml', 'configs/best_model_1_3_3_adamw_crossval_no_dry_years.yml'),
+    (0, 'configs/model0/best_model_0_0.yml', 'configs/model1/best_model_1_3_0_adamw_crossval_no_dry_years.yml'),
+    (1, 'configs/model0/best_model_0_1.yml', 'configs/model1/best_model_1_3_1_adamw_crossval_no_dry_years.yml'),
+    (2, 'configs/model0/best_model_0_2.yml', 'configs/model1/best_model_1_3_2_adamw_crossval_no_dry_years.yml'),
+    (3, 'configs/model0/best_model_0_3.yml', 'configs/model1/best_model_1_3_3_adamw_crossval_no_dry_years.yml'),
 ]
 
 OUTPUT_PATH = './data/processed/data quality reports/train_val_availability_comparison.csv'

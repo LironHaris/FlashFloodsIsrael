@@ -5,7 +5,7 @@ summary_name: helper_reports_model_1_3_flow_normal_avg3_2021
 run_dir: ./runs/model_comparisons/
 models: ['1_3_12', '1_3_6', '1_3_3', '1_3_0']
 test_sets: ['2021_2022_2023']
-model_config_pattern: configs/train_flow_normal_{model}_{member}_{test}.yml
+model_config_pattern: configs/model1/train_flow_normal_{model}_{member}_{test}.yml
 ensemble_members: ['top3', 'top2', 'top1']
 derived_reports: true
 use_wandb: true

@@ -23,8 +23,8 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 # YAML's project/early-drop settings this agent reads locally (must match
 # whichever file SWEEP_ID was actually registered from).
 SWEEP_ID="${1:?Usage: sbatch run_sweep.sh <sweep_id> [config_path] [sweep_config_path]}"
-export FLASHFLOODS_CONFIG="${2:-configs/config.yml}"
-export FLASHFLOODS_SWEEP_CONFIG="${3:-configs/sweep.yaml}"
+export FLASHFLOODS_CONFIG="${2:-configs/model0/config.yml}"
+export FLASHFLOODS_SWEEP_CONFIG="${3:-configs/model0/sweep.yaml}"
 
 # 4b. Authenticate via WANDB_API_KEY (env var) instead of ~/.netrc - dozens of
 # these jobs can start within the same second, and concurrent `wandb` CLI

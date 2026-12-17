@@ -316,7 +316,7 @@ def compute_classification_metrics_by_lead(config, basin_ids=None):
 
 def main(config=None, basin_ids=None):
     if config is None:
-        config = load_config("configs/config.yml")
+        config = load_config("configs/model0/config.yml")
 
     use_wandb = config.get('use_wandb', False) and WANDB_AVAILABLE
     if use_wandb:
@@ -360,7 +360,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Analyze quick_test.py/test.py results: NSE-by-static-feature scatter plots "
                      "(config['nse_scatter_static_features']) and precision/recall classification metrics.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file matching the run to analyze.")
     args = parser.parse_args()
 

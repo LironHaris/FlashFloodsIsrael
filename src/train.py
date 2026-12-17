@@ -445,7 +445,7 @@ def run_training(config, config_path=None, exp_dir=None, use_wandb=None, init_wa
     }
 
 
-def main(config_path="configs/config.yml", epochs=None):
+def main(config_path="configs/model0/config.yml", epochs=None):
     config = load_config(config_path)
     if epochs is not None:
         config['epochs'] = epochs
@@ -454,7 +454,7 @@ def main(config_path="configs/config.yml", epochs=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the EA-LSTM flash flood model.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     parser.add_argument("--epochs", type=int, default=None,
                          help="Override config['epochs']. For a cross_validation config this is the final "

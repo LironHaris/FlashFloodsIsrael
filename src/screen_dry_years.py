@@ -117,7 +117,7 @@ def main(config):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=str, default="configs/preprocess.yml",
-                        help="Preprocessing config (default configs/preprocess.yml).")
+    parser.add_argument("--config", type=str, default="configs/model0/preprocess.yml",
+                        help="Preprocessing config (default configs/model0/preprocess.yml).")
     args = parser.parse_args()
     main(load_config(args.config))

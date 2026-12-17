@@ -19,5 +19,5 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 # 3. ���� ������ (SWEEP_ID �����, TOP_N/CONFIG_PATH ��������)
 SWEEP_ID="${1:?Usage: sbatch run_sweep_test.sh <sweep_id> [top_n] [config_path]}"
 TOP_N="${2:-3}"
-CONFIG_PATH="${3:-configs/config.yml}"
+CONFIG_PATH="${3:-configs/model0/config.yml}"
 python src/test_sweep.py "$SWEEP_ID" --top "$TOP_N" --config "$CONFIG_PATH"

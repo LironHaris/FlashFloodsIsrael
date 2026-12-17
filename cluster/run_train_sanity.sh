@@ -28,5 +28,5 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 mkdir -p runs
 
 # 6. הרצת סקריפט האימון עם ניתוח val loss לפי בסיס/שנה
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 python src/train_sanity.py --config "$CONFIG_PATH"

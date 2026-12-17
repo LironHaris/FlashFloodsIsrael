@@ -54,7 +54,7 @@ Description: One summary per model FAMILY (e.g. model_0 = leads 0/3/6/12) over
                derived_reports: true                        derived mode with neither
 
 Usage:
-  python src/summarize_family_test_periods.py --config configs/summarize_family_test_periods_model_0.yml [--reevaluate]
+  python src/summarize_family_test_periods.py --config configs/model0/summarize_family_test_periods_model_0.yml [--reevaluate]
   [--reports-only]   only make sure every member model has its per-basin reports (evaluate if
                      missing), so parallel summaries sharing models never evaluate concurrently
   [--cumulative-only] only the cumulative-lead statistics (an event counts as predicted at lead L if

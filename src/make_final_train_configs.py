@@ -1,7 +1,7 @@
 """
 Module: make_final_train_configs.py
-Description: Generates the final-training configs configs/train_<model>_<test years>.yml from a
-             CV-epochs config (configs/cv_epochs_<model>.yml) and its avg_best_epoch: same
+Description: Generates the final-training configs configs/<model0|model1>/train_<model>_<test years>.yml
+             from a CV-epochs config (configs/<model0|model1>/cv_epochs_<model>.yml) and its avg_best_epoch: same
              hyperparameters, trained from scratch on ALL non-test years (cross_validation
              final mode) for avg_best_epoch epochs, once per test period in TEST_PERIODS.
 
@@ -13,7 +13,7 @@ Description: Generates the final-training configs configs/train_<model>_<test ye
 
 Usage:
   python src/make_final_train_configs.py --all
-  python src/make_final_train_configs.py --cv-config configs/cv_epochs_flow_0_6.yml --epochs 18
+  python src/make_final_train_configs.py --cv-config configs/model0/cv_epochs_flow_0_6.yml --epochs 18
   python src/make_final_train_configs.py --check   # regenerate committed configs, diff vs. disk
 """
 
@@ -23,7 +23,14 @@ import re
 
 import yaml
 
-CONFIG_DIR = 'configs'
+CONFIG_ROOT = 'configs'
+
+
+def config_dir(model):
+    """configs/model1 for the model-1 family (ids with 1_<n>, e.g. flow_normal_1_3_0_top1), else configs/model0."""
+    return os.path.join(CONFIG_ROOT, 'model1' if re.search(r'(^|_)1_\d', model) else 'model0')
+
+
 RECORD_END = '2023-09-30 07:00:00'
 TEST_PERIODS = [(2009, 2010, 2011), (2012, 2013, 2014), (2015, 2016, 2020), (2017, 2018, 2019),
                 (2021, 2022, 2023)]
@@ -120,8 +127,8 @@ def make_config(cv_path, epochs, years):
               f"# trained from scratch on ALL non-test years - {labeled} (train_flow_type_mask) - for\n"
               f"# epochs = avg_best_epoch ({epochs}) of the 50-epoch CV run. Test hydro-years: "
               f"{', '.join(str(y) for y in years)} (test is not masked).\n"
-              f"# Run: python src/train.py --config configs/{name}.yml\n"
-              f"# Data: preprocessed per test set with configs/preprocess_test_{tag}.yml (run it first).\n")
+              f"# Run: python src/train.py --config {config_dir(model).replace(os.sep, '/')}/{name}.yml\n"
+              f"# Data: preprocessed per test set with configs/model0/preprocess_test_{tag}.yml (run it first).\n")
 
     text = sub_once(r'\A# CV epoch-estimation config[^\n]*\n', header, text)
     text = sub_once(r'^experiment_name: .*?$', f"experiment_name: {name}", text)
@@ -140,13 +147,13 @@ def make_config(cv_path, epochs, years):
 
     out_cfg = yaml.safe_load(text)
     assert out_cfg['epochs'] == epochs and out_cfg['experiment_name'] == name
-    return os.path.join(CONFIG_DIR, f"{name}.yml"), text
+    return os.path.join(config_dir(model), f"{name}.yml"), text
 
 
 def write_all(epochs_by_model):
     for model, epochs in epochs_by_model.items():
         for years in TEST_PERIODS:
-            path, text = make_config(os.path.join(CONFIG_DIR, f"cv_epochs_{model}.yml"), epochs, years)
+            path, text = make_config(os.path.join(config_dir(model), f"cv_epochs_{model}.yml"), epochs, years)
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(text)
             print(f"  wrote {path}")
@@ -157,10 +164,10 @@ def check():
     mismatches = 0
     for model in CHECK_MODELS:
         for years in TEST_PERIODS:
-            path = os.path.join(CONFIG_DIR, f"train_{model}_{'_'.join(str(y) for y in years)}.yml")
+            path = os.path.join(config_dir(model), f"train_{model}_{'_'.join(str(y) for y in years)}.yml")
             with open(path, 'r', encoding='utf-8') as f:
                 on_disk = f.read().replace('\r\n', '\n')
-            _, text = make_config(os.path.join(CONFIG_DIR, f"cv_epochs_{model}.yml"),
+            _, text = make_config(os.path.join(config_dir(model), f"cv_epochs_{model}.yml"),
                                   yaml.safe_load(on_disk)['epochs'], years)
             if text.rstrip('\n') != on_disk.rstrip('\n'):
                 mismatches += 1

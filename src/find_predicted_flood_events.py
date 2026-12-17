@@ -12,7 +12,7 @@ import find_flood_events as ffe
 
 def main(config=None, basin_ids=None):
     if config is None:
-        config = ffe.load_config("configs/config.yml")
+        config = ffe.load_config("configs/model0/config.yml")
 
     buffer_days     = config.get('visual_buffer_days', 4)
     threshold_specs = ffe.report_threshold_specs(config)

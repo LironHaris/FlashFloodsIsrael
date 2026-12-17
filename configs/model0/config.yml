@@ -294,7 +294,7 @@ min_combined_availability_pct: 48
 # threshold, the window is kept and NaNs in that feature are imputed as
 # literal zero rainfall. Keys not listed here default to
 # train_max_nan_pct=0/eval_max_nan_pct=0 (today's "any NaN excludes"
-# behavior, for both train and val/test). See configs/model_0.yml for an
+# behavior, for both train and val/test). See configs/model0/model_0.yml for an
 # example entry raising eval_max_nan_pct.
 dynamic_input_nan_tolerance: {}
 

@@ -339,7 +339,7 @@ def scan_for_events(basin_id, spec, buffer_days, config, value_column='actual_fl
 
 def main(config=None, basin_ids=None):
     if config is None:
-        config = load_config("configs/config.yml")
+        config = load_config("configs/model0/config.yml")
 
     buffer_days   = config.get('visual_buffer_days', 4)
     threshold_specs = report_threshold_specs(config)

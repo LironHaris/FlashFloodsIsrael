@@ -24,5 +24,5 @@ export WANDB_CONFIG_DIR=/sci/labs/efratmorin/liron.haris/.config/wandb
 cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 
 # 6. הרצת סקריפט ההשוואה
-CONFIG_PATH="${1:-configs/compare_model_0_leads.yml}"
+CONFIG_PATH="${1:-configs/model0/compare_model_0_leads.yml}"
 python src/model_compare_test.py --config "$CONFIG_PATH"

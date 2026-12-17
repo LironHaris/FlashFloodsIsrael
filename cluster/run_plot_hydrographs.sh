@@ -35,7 +35,7 @@ mkdir -p runs
 #    (output_experiment_name) שומר את ה-PNG/wandb run תחת תיקייה נפרדת משם, כך
 #    שקריאה מדוח קיים לא כותבת לתוך התיקייה של אותו ניסוי.
 # שימוש: sbatch run_plot_hydrographs.sh <config_path> [experiment_name_override] [output_experiment_name]
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 EXPERIMENT_NAME_OVERRIDE="${2:-}"
 OUTPUT_EXPERIMENT_NAME="${3:-}"
 ARGS=(--config "$CONFIG_PATH")

@@ -32,5 +32,5 @@ mkdir -p runs
 #    הכל תחת ניסוי חדש ומבודד runs/omri_cluster_wb_check/ - לא דורס אף ריצה קיימת.
 #    שלב א': quick_test.py מפיק את visual_report_basin_il_8155.csv (אגן בודד).
 #    שלב ב': plot_hydrographs.py מצייר את אירוע השיטפון שהוגדר ומעלה אותו ל-wandb.
-python src/quick_test.py --config configs/omri_cluster_wb_check.yml
-python src/plot_hydrographs.py --config configs/omri_cluster_wb_check.yml
+python src/quick_test.py --config configs/model0/omri_cluster_wb_check.yml
+python src/plot_hydrographs.py --config configs/model0/omri_cluster_wb_check.yml

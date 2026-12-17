@@ -17,5 +17,5 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 
 # 3. הרצת השרטוט מחדש בלבד - ללא הרצת המודלים מחדש (מניח model_compare_test.py כבר רץ)
 # Usage: sbatch run_replot_nse_cdf.sh <comparison_config_path>
-CONFIG_PATH="${1:-configs/compare_model_0_leads.yml}"
+CONFIG_PATH="${1:-configs/model0/compare_model_0_leads.yml}"
 python src/replot_nse_cdf_comparison.py --config "$CONFIG_PATH"

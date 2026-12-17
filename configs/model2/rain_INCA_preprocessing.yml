@@ -1,0 +1,48 @@
+# Basin-average radar ("INCA") rain - src/rain_INCA_preprocessing.py
+# Each product under inca_products is processed separately into 10-min and hourly basin series.
+# Runs on h2o (where the IMS data are), from /home/lironha/FlashFloodsIsrael:
+#   sbatch cluster/run_rain_INCA_preprocessing.sh [config] [product]
+#   nohup bash cluster/run_rain_INCA_preprocessing.sh [config] [product] > runs/inca_rain.log 2>&1 &
+# One-hour map check (no series): python src/rain_INCA_preprocessing.py --product composite --map-hour '2020-01-08 10:00'
+
+# --- Products ---
+# rain_dir: root searched recursively (plain files and members of uncompressed .tar archives).
+# file_regex: file name to use; group 1 = the 12-digit UTC stamp (END of the 10-min interval).
+# start_date / end_date (UTC): empty = first / last file found. The timeline is extended to whole hours.
+inca_products:
+  rainmaps:
+    rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/RainMaps/RAINMAPS_DATABASE_LEVEL_85_tar
+    file_regex: '^RM(?:_level85_)?(\d{12})\.asc\.gz$'     # 10-min RM only (not RM60min_ / RM24H_)
+    start_date:
+    end_date:
+  composite:
+    rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/COMPOSITE_ALL
+    file_regex: '^RMcomp_(\d{12})\.asc\.gz$'              # RM variable only (not PAcomp_ / RRcomp_)
+    start_date:
+    end_date:
+
+basin_shapes_file: ./data/raw/shapefiles/il/il_basin_shapes.shp   # gauge_id + polygon, EPSG:4326
+basemap_file: ./data/raw/shapefiles/natural_earth/ne_10m_countries_israel_region.shp  # borders on the maps
+
+# --- Radar grid (TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/radar_lonlat.py) ---
+# Regular 1 km grid in Israeli TM (EPSG:2039) centred on the radar; row 0 = north, col 0 = west.
+radar_lat: 32.007
+radar_lon: 34.81456004
+radar_grid_size: 561
+radar_cell_size_m: 1000
+# Optional check of the grid against the IMS cell-centre lat/lon files (empty or missing = skip).
+radar_lat_file: ./TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/RADlat.asc.gz
+radar_lon_file: ./TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/RADlon.asc.gz
+
+# --- Values ---
+# Cell values below this (mm / 10 min) are set to 0. IMS scripts use 0.05; 0 keeps the raw values.
+rain_threshold_mm: 0.0
+
+# --- Output (about 3 GB per product for the full record; point to /data42 if /home is short of space) ---
+# <processed_inca_rain_dir>/<product>/10min/<gauge_id>.csv and .../hourly/<gauge_id>.csv
+processed_inca_rain_dir: ./data/processed/inca_rain_timeseries
+# <inca_reports_dir>/<product>/: NaN reports, maps, weights, file prefixes
+inca_reports_dir: ./data/processed/data quality reports/inca_rain
+
+# Worker processes reading the grid files (0 = SLURM_CPUS_PER_TASK, else all CPUs).
+num_workers: 0

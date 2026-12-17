@@ -82,7 +82,7 @@ def compute_nse_per_lead(actual_leads_dict, pred_leads_dict, forecast_lead_times
     return nse_per_lead
 
 
-def main(config_path="configs/config.yml"):
+def main(config_path="configs/model0/config.yml"):
     # Step 1: Config ingestion and model setup from the configured checkpoint
     config = load_config(config_path)
     model, device, exp_dir = setup_evaluation_from_checkpoint(config)
@@ -196,7 +196,7 @@ def main(config_path="configs/config.yml"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Quick-evaluate an arbitrary checkpoint via config['checkpoint_path'].")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file matching the run to evaluate.")
     args = parser.parse_args()
     main(args.config)

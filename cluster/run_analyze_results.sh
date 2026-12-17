@@ -20,5 +20,5 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 # (config['nse_scatter_static_features']) and precision/recall classification
 # metrics (per basin per lead time + lead/model means/variance).
 # Usage: sbatch run_analyze_results.sh <config_path>
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 python src/analyze_results.py --config "$CONFIG_PATH"

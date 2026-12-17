@@ -29,5 +29,5 @@ mkdir -p runs
 
 # 6. הרצת ביקורת השימוש בסט הוולידציה (basin-hour pairs / non-zero / חציית סף) -
 #    ללא אימון מודל, דורש שהרצת train_sanity.py עבור הקונפיג הזה כבר הושלמה
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 python src/val_usage_audit.py --config "$CONFIG_PATH"

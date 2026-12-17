@@ -23,5 +23,5 @@ cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 # (per-model TP/FP/FN, precision/recall/F1, peak timing/magnitude summary).
 # Requires model_compare_test.py to have already been run for this config.
 # Usage: sbatch run_model_compare_eval_test.sh <comparison_config_path>
-CONFIG_PATH="${1:-configs/compare_model_0_leads.yml}"
+CONFIG_PATH="${1:-configs/model0/compare_model_0_leads.yml}"
 python src/model_compare_eval_test.py --config "$CONFIG_PATH"

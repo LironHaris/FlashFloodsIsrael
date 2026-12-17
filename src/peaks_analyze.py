@@ -239,7 +239,7 @@ def main(config=None, basin_ids=None):
     {label: csv_path}.
     """
     if config is None:
-        config = ffe.load_config("configs/config.yml")
+        config = ffe.load_config("configs/model0/config.yml")
 
     exp_dir = os.path.join(config.get('run_dir', './runs/'), config['experiment_name'])
     prediction_specs = ffe.normalize_threshold_specs(config.get('prediction_threshold', 2))

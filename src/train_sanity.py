@@ -179,7 +179,7 @@ def _load_existing_breakdown(csv_path, group_col):
     return rows, sq_err_sum_totals, total_elements_all_epochs
 
 
-def main(config_path="configs/config.yml"):
+def main(config_path="configs/model0/config.yml"):
     config = load_config(config_path)
 
     if (config.get('cross_validation') or {}).get('enabled', False):
@@ -431,7 +431,7 @@ if __name__ == "__main__":
                      "per-basin/per-year validation loss breakdown (CSVs + pie charts each "
                      "epoch, and a final accumulated total). Fixed train/validation splits "
                      "only - cross_validation-enabled configs are rejected.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     args = parser.parse_args()
     main(args.config)

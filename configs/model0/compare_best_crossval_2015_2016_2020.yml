@@ -1,18 +1,18 @@
 # Compares the 8 final cross-validation models (model_0 and model_1_3, leads 0/3/6/12) on test hydro-years
-# 2015, 2016, 2020. All 8 share this test set's periods and basin list (configs/preprocess_test_2015_2016_2020.yml).
-# Run: python src/model_compare_test.py --config configs/compare_best_crossval_2015_2016_2020.yml
-#      then python src/model_compare_eval_test.py --config configs/compare_best_crossval_2015_2016_2020.yml
+# 2015, 2016, 2020. All 8 share this test set's periods and basin list (configs/model0/preprocess_test_2015_2016_2020.yml).
+# Run: python src/model_compare_test.py --config configs/model0/compare_best_crossval_2015_2016_2020.yml
+#      then python src/model_compare_eval_test.py --config configs/model0/compare_best_crossval_2015_2016_2020.yml
 comparison_name: best_crossval_test_2015_2016_2020
 run_dir: ./runs/model_comparisons/
 model_configs:
-- configs/best_crossval_0_0_2015_2016_2020.yml
-- configs/best_crossval_0_3_2015_2016_2020.yml
-- configs/best_crossval_0_6_2015_2016_2020.yml
-- configs/best_crossval_0_12_2015_2016_2020.yml
-- configs/best_crossval_1_3_0_2015_2016_2020.yml
-- configs/best_crossval_1_3_3_2015_2016_2020.yml
-- configs/best_crossval_1_3_6_2015_2016_2020.yml
-- configs/best_crossval_1_3_12_2015_2016_2020.yml
+- configs/model0/best_crossval_0_0_2015_2016_2020.yml
+- configs/model0/best_crossval_0_3_2015_2016_2020.yml
+- configs/model0/best_crossval_0_6_2015_2016_2020.yml
+- configs/model0/best_crossval_0_12_2015_2016_2020.yml
+- configs/model1/best_crossval_1_3_0_2015_2016_2020.yml
+- configs/model1/best_crossval_1_3_3_2015_2016_2020.yml
+- configs/model1/best_crossval_1_3_6_2015_2016_2020.yml
+- configs/model1/best_crossval_1_3_12_2015_2016_2020.yml
 model_labels:
 - best_crossval_0_0
 - best_crossval_0_3

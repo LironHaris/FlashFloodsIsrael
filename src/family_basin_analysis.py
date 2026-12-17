@@ -40,7 +40,7 @@ Description: Per-basin analysis of one model family summary (summarize_family_te
              summarize_family_test_periods.py runs this at the end of every full summary (Step E3).
 
 Usage (on an existing summary - same as summarize_family_test_periods.py --basin-only):
-  python src/family_basin_analysis.py --config configs/summarize_family_test_periods_model_0_flow_normal_avg3_eval_all.yml
+  python src/family_basin_analysis.py --config configs/model0/summarize_family_test_periods_model_0_flow_normal_avg3_eval_all.yml
 """
 
 import argparse
@@ -509,7 +509,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Per-basin scores, boxplots and maps of one family summary "
                                                  "(from its existing outputs).")
     parser.add_argument("--config", type=str, required=True, help="Family summary config "
-                        "(configs/summarize_family_test_periods_*.yml)")
+                        "(configs/model*/summarize_family_test_periods_*.yml)")
     args = parser.parse_args()
     import summarize_family_test_periods
     summarize_family_test_periods.main(args.config, basin_only=True)

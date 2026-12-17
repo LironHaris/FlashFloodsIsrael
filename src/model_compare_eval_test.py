@@ -181,7 +181,7 @@ def build_eval_summary(output_dir, label):
     return pd.merge(confusion_df, peaks_wide_df, on='model_label', how='outer')
 
 
-def main(comparison_config_path="configs/compare_model_0_leads.yml"):
+def main(comparison_config_path="configs/model0/compare_model_0_leads.yml"):
     """
     Runs build_eval_summary SEPARATELY for every prediction_threshold spec
     configured on the comparison's first model config, writing one
@@ -266,7 +266,7 @@ if __name__ == "__main__":
         description="Combine model_compare_test.py's flood_event_comparison.csv and "
                      "peaks_analysis_comparison_summary.csv into one per-model confusion "
                      "matrix (TP/FP/FN), precision/recall/F1, and peak timing/magnitude summary CSV.")
-    parser.add_argument("--config", type=str, default="configs/compare_model_0_leads.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/compare_model_0_leads.yml",
                          help="Path to the comparison config YAML (same one passed to model_compare_test.py).")
     args = parser.parse_args()
 

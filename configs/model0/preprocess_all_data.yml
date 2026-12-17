@@ -1,7 +1,7 @@
 # ALL-DATA preprocessing: no test split - every year is non-test. Used for data analysis only
 # (src/flow_distribution.py), never for training. Every output goes to its own *all_data* location,
 # so no existing processed data / basin list is overwritten.
-# Run: python src/preprocess_dynamic_data.py --config configs/preprocess_all_data.yml
+# Run: python src/preprocess_dynamic_data.py --config configs/model0/preprocess_all_data.yml
 # Preprocessing configuration - independent of any model/training config.
 # Used by: preprocess_dynamic_data.py, preprocess_static_attributes.py,
 # flow_quality_check.py, screen_dry_years.py, nan_flow_days.py, basin_splits.py

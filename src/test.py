@@ -251,7 +251,7 @@ def generate_basin_summary_table(basin, df, config, output_dir):
     return summary_df
 
 
-def main(config_path="configs/config.yml"):
+def main(config_path="configs/model0/config.yml"):
     # Step 1: Config ingestion and model setup
     config = load_config(config_path)
     model, device, exp_dir = setup_evaluation(config)
@@ -412,7 +412,7 @@ def main(config_path="configs/config.yml"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate a trained EA-LSTM model.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file matching the run to evaluate.")
     args = parser.parse_args()
     main(args.config)

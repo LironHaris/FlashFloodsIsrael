@@ -207,7 +207,7 @@ if __name__ == "__main__":
                      "prediction-threshold-crossed. Can be run standalone against a config whose "
                      "train_sanity.py run already finished (reuses its val_loss_by_basin.csv for "
                      "basin ranking) - no model weights are touched.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     args = parser.parse_args()
     run_usage_audit(args.config)

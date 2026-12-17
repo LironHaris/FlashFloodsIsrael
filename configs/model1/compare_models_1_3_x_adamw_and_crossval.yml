@@ -18,14 +18,14 @@ run_dir: ./runs/model_comparisons/
 # hourly_flow_return_periods_combined (validated at startup; mismatches crash
 # with an error naming the offending configs).
 model_configs:
-- configs/best_model_1_3_0_adamw.yml
-- configs/best_model_1_3_1_adamw.yml
-- configs/best_model_1_3_2_adamw.yml
-- configs/best_model_1_3_3_adamw.yml
-- configs/best_model_1_3_0_adamw_crossval.yml
-- configs/best_model_1_3_1_adamw_crossval.yml
-- configs/best_model_1_3_2_adamw_crossval.yml
-- configs/best_model_1_3_3_adamw_crossval.yml
+- configs/model1/best_model_1_3_0_adamw.yml
+- configs/model1/best_model_1_3_1_adamw.yml
+- configs/model1/best_model_1_3_2_adamw.yml
+- configs/model1/best_model_1_3_3_adamw.yml
+- configs/model1/best_model_1_3_0_adamw_crossval.yml
+- configs/model1/best_model_1_3_1_adamw_crossval.yml
+- configs/model1/best_model_1_3_2_adamw_crossval.yml
+- configs/model1/best_model_1_3_3_adamw_crossval.yml
 
 # display labels for legends/filenames, one per model_configs entry (same
 # order). Optional - defaults to each model's own experiment_name if omitted.

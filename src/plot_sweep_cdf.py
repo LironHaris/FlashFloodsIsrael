@@ -52,8 +52,8 @@ def main():
 
     wandb_run = None
     if not args.no_wandb:
-        base_config = load_config('configs/config.yml')
-        sweep_config = load_config('configs/sweep.yaml')
+        base_config = load_config('configs/model0/config.yml')
+        sweep_config = load_config('configs/model0/sweep.yaml')
 
         api_key = base_config.get('wandb_api_key')
         if api_key:

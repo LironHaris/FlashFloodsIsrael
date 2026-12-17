@@ -9,8 +9,8 @@
 
 # Normalized-flow and per-month histograms of flow / normal / other Flow_type timesteps (src/flow_distribution.py).
 # Needs the all-data preprocessing first:
-#   pid=$(sbatch --parsable cluster/run_preprocess_dynamic.sh configs/preprocess_all_data.yml)
-#   sbatch --dependency=afterok:$pid cluster/run_flow_distribution.sh configs/preprocess_all_data.yml
+#   pid=$(sbatch --parsable cluster/run_preprocess_dynamic.sh configs/model0/preprocess_all_data.yml)
+#   sbatch --dependency=afterok:$pid cluster/run_flow_distribution.sh configs/model0/preprocess_all_data.yml
 
 # 1. Conda environment
 source /sci/labs/efratmorin/liron.haris/miniconda3/etc/profile.d/conda.sh
@@ -25,5 +25,5 @@ export WANDB_CONFIG_DIR=/sci/labs/efratmorin/liron.haris/.config/wandb
 cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 
 # 4. Run
-CONFIG_PATH="${1:-configs/preprocess_all_data.yml}"
+CONFIG_PATH="${1:-configs/model0/preprocess_all_data.yml}"
 python src/flow_distribution.py --config "$CONFIG_PATH"

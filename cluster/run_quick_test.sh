@@ -23,5 +23,5 @@ export HOME=/sci/labs/efratmorin/liron.haris/
 cd /sci/labs/efratmorin/liron.haris/FlashFloodsIsrael
 
 # 6. ���� ������ ������
-CONFIG_PATH="${1:-configs/config.yml}"
+CONFIG_PATH="${1:-configs/model0/config.yml}"
 python src/quick_test.py --config "$CONFIG_PATH"

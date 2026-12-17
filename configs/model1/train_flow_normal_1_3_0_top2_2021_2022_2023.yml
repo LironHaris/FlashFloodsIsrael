@@ -1,8 +1,8 @@
 # Final flow+normal-masked model 1_3_0 top2 (lead 0h): CV-sweep hyperparameter set #2 of cv_epochs_flow_normal_1_3_0_top2.yml,
 # trained from scratch on ALL non-test years - only on hours labeled 'flow' or 'normal' (train_flow_type_mask) - for
 # epochs = avg_best_epoch (27) of the 50-epoch CV run. Test hydro-years: 2021, 2022, 2023 (test is not masked).
-# Run: python src/train.py --config configs/train_flow_normal_1_3_0_top2_2021_2022_2023.yml
-# Data: preprocessed per test set with configs/preprocess_test_2021_2022_2023.yml (run it first).
+# Run: python src/train.py --config configs/model1/train_flow_normal_1_3_0_top2_2021_2022_2023.yml
+# Data: preprocessed per test set with configs/model0/preprocess_test_2021_2022_2023.yml (run it first).
 # --- Experiment configurations --------------------------------------------------------------------
 # parmeters to change when run on pc or cluster:
 # - device: cuda: 0 on cluster, cpu on pc

@@ -408,7 +408,7 @@ def plot_nse_cdf(lead, nse_values, config):
     return fig
 
 
-def main(config_path="configs/config.yml", experiment_name_override=None, output_experiment_name=None):
+def main(config_path="configs/model0/config.yml", experiment_name_override=None, output_experiment_name=None):
     config = load_config(config_path)
     if experiment_name_override:
         # In-memory only, same trick model_compare_events_by_year.py/plot_events_by_year.py
@@ -480,7 +480,7 @@ if __name__ == "__main__":
                      "config['plot_hydrographs'], for targeted standalone inspection outside "
                      "test.py's full evaluation pipeline. Requires that config's test.py run to "
                      "have already produced visual_report_basin_<id>.csv.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     parser.add_argument("--experiment-name", type=str, default=None,
                          help="Override config['experiment_name'] for locating the report to read "

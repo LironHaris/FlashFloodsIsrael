@@ -19,14 +19,14 @@ For k-fold cross-validation configs (cross_validation.enabled: true) use
 cross_validation_sweep.py instead - this script rejects them.
 
 Usage:
-  wandb sweep configs/sweep.yaml          # register sweep, prints SWEEP_ID
+  wandb sweep configs/model0/sweep.yaml          # register sweep, prints SWEEP_ID
   wandb agent <SWEEP_ID>                  # run agent (loops until budget exhausted)
 
   # To register/run a differently-configured sweep (e.g. one that also
   # searches weight_decay), point FLASHFLOODS_SWEEP_CONFIG at that file -
   # it must match whichever YAML SWEEP_ID was actually registered from:
-  wandb sweep configs/sweep_adamw.yaml
-  FLASHFLOODS_SWEEP_CONFIG=configs/sweep_adamw.yaml wandb agent <SWEEP_ID>
+  wandb sweep configs/model0/sweep_adamw.yaml
+  FLASHFLOODS_SWEEP_CONFIG=configs/model0/sweep_adamw.yaml wandb agent <SWEEP_ID>
 """
 
 import os
@@ -68,9 +68,9 @@ def run_trial():
     # no extra CLI args (hyperparameters arrive via wandb.config, not argv), so the base
     # config to sweep can't be passed as a normal --config flag - it's set once via
     # FLASHFLOODS_CONFIG before starting `wandb agent` (see cluster/run_sweep.sh).
-    base_config_path = os.environ.get('FLASHFLOODS_CONFIG', 'configs/config.yml')
+    base_config_path = os.environ.get('FLASHFLOODS_CONFIG', 'configs/model0/config.yml')
     base_config = load_config(base_config_path)
-    sweep_config_path = os.environ.get('FLASHFLOODS_SWEEP_CONFIG', 'configs/sweep.yaml')
+    sweep_config_path = os.environ.get('FLASHFLOODS_SWEEP_CONFIG', 'configs/model0/sweep.yaml')
     sweep_config = load_config(sweep_config_path)
 
     api_key = base_config.get('wandb_api_key')
@@ -89,7 +89,7 @@ def run_trial():
     config.update(dict(wandb.config))
     if (config.get('cross_validation') or {}).get('enabled', False):
         raise ValueError("This base config has cross_validation.enabled - sweep it with "
-                         "cross_validation_sweep.py (configs/sweep_crossval.yaml), not run_sweep.py.")
+                         "cross_validation_sweep.py (configs/model0/sweep_crossval.yaml), not run_sweep.py.")
 
     # Push non-swept relevant hparams (epochs, forecast_lead_times, etc.) into the W&B run
     wandb.config.update(get_tracked_hparams(config))

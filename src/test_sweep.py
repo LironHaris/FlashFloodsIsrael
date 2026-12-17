@@ -168,12 +168,12 @@ def main():
     parser.add_argument('sweep_id', help='W&B sweep ID')
     parser.add_argument('--top', type=int, default=5,
                         help='Number of top runs to compare (default: 5)')
-    parser.add_argument('--config', type=str, default='configs/config.yml',
+    parser.add_argument('--config', type=str, default='configs/model0/config.yml',
                         help='Path to the base config the swept runs were registered against.')
     args = parser.parse_args()
 
     base_config = load_config(args.config)
-    sweep_config = load_config('configs/sweep.yaml')
+    sweep_config = load_config('configs/model0/sweep.yaml')
 
     api_key = base_config.get('wandb_api_key')
     if api_key:

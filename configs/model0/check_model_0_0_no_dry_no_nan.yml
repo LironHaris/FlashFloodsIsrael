@@ -13,7 +13,7 @@ run_dir: ./runs/model_comparisons/
 
 # single model to evaluate/plot
 model_configs:
-- configs/best_model_0_0_no_dry_no_nan.yml
+- configs/model0/best_model_0_0_no_dry_no_nan.yml
 
 model_labels:
 - best_model_0_0_no_dry_no_nan

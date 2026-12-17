@@ -74,7 +74,7 @@ def main(config=None, basin_ids=None):
     {label: output_path}.
     """
     if config is None:
-        config = ffe.load_config("configs/config.yml")
+        config = ffe.load_config("configs/model0/config.yml")
 
     prediction_specs = ffe.normalize_threshold_specs(config.get('prediction_threshold', 2))
     longest_lead = max(config.get('forecast_lead_times', [0, 1, 2, 3]))

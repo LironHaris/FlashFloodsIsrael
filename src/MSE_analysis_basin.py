@@ -165,7 +165,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Per-basin MSE of a trained model by hydrological year (top-N years pie) "
                      "for the train/val/test periods and the basin's full record.")
-    parser.add_argument("--config", type=str, default="configs/config.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/config.yml",
                          help="Path to the YAML config file for this run.")
     parser.add_argument("--basins", type=str, nargs='+', required=True,
                          help="One or more basin ids, e.g. il_12130 il_8146.")

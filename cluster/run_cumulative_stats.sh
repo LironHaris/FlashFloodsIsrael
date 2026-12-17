@@ -8,7 +8,7 @@
 
 # Cumulative-lead event statistics of one model family from its existing flood_event_comparison CSVs
 # (src/summarize_family_test_periods.py --cumulative-only). CPU only, reads CSVs, logs to W&B.
-# Usage: sbatch cluster/run_cumulative_stats.sh configs/summarize_family_test_periods_model_0.yml
+# Usage: sbatch cluster/run_cumulative_stats.sh configs/model0/summarize_family_test_periods_model_0.yml
 
 source /sci/labs/efratmorin/liron.haris/miniconda3/etc/profile.d/conda.sh
 conda activate flashfloods

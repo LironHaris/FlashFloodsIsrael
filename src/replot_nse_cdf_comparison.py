@@ -16,7 +16,7 @@ from model_compare_test import (
 )
 
 
-def main(comparison_config_path="configs/compare_model_0_leads.yml"):
+def main(comparison_config_path="configs/model0/compare_model_0_leads.yml"):
     comparison_config = load_config(comparison_config_path)
     model_config_paths = comparison_config['model_configs']
     model_labels_cfg = comparison_config.get('model_labels')
@@ -46,7 +46,7 @@ if __name__ == "__main__":
                      "peaks analysis CSVs from an already-run model_compare_test.py's saved "
                      "per-model report CSVs (no re-inference)."
     )
-    parser.add_argument("--config", type=str, default="configs/compare_model_0_leads.yml",
+    parser.add_argument("--config", type=str, default="configs/model0/compare_model_0_leads.yml",
                          help="Path to the same comparison config YAML used with model_compare_test.py.")
     args = parser.parse_args()
     main(args.config)

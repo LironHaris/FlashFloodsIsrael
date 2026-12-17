@@ -3,7 +3,7 @@
 # Runs on the login node - start it once inside tmux or with nohup:
 #   tmux new -s autosubmit 'bash cluster/auto_submit_trains.sh'
 #   nohup bash cluster/auto_submit_trains.sh > runs/auto_submit.log 2>&1 &
-# Optional args: config globs inside configs/ (default: the 65 not yet submitted on 2026-10-25), e.g.
+# Optional args: config globs inside configs/model0 or configs/model1 (default: the 65 not yet submitted on 2026-10-25), e.g.
 #   bash cluster/auto_submit_trains.sh 'train_flow_normal_1_3_6_*'
 # Env overrides: MAX_JOBS (queue cap, default 60), SLEEP_SEC (default 300).
 #
@@ -25,8 +25,8 @@ fi
 
 PENDING=()
 for glob in "${GLOBS[@]}"; do
-    for config in configs/$glob.yml; do
-        [ -f "$config" ] && PENDING+=("$config") || echo "no match: configs/$glob.yml"
+    for config in configs/model*/$glob.yml; do
+        [ -f "$config" ] && PENDING+=("$config") || echo "no match: configs/model*/$glob.yml"
     done
 done
 echo "$(date '+%F %T') ${#PENDING[@]} configs to submit (MAX_JOBS=$MAX_JOBS, every ${SLEEP_SEC}s)"

@@ -24,7 +24,7 @@ Description: NSE empirical CDF comparison of ONE model setup (same lead time)
                                     fraction of basins with NSE > 0 and > 0.5)
 
 Usage:
-  python src/NSE_CDF_compare_test_periods.py --config configs/NSE_CDF_compare_test_periods_0_3.yml [--reevaluate]
+  python src/NSE_CDF_compare_test_periods.py --config configs/model0/NSE_CDF_compare_test_periods_0_3.yml [--reevaluate]
 """
 
 import argparse

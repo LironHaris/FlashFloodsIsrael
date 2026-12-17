@@ -1,6 +1,6 @@
 # Bayesian hyperparameter search with k-fold cross-validation (src/cross_validation_sweep.py).
 # Each trial trains one model per cross_validation.groups entry of the base config
-# (FLASHFLOODS_CONFIG, e.g. configs/cross_val_0_3.yml); val_loss = mean of the folds'
+# (FLASHFLOODS_CONFIG, e.g. configs/model0/cross_val_0_3.yml); val_loss = mean of the folds'
 # best val_loss. Early drop compares a fold with the SAME fold of the sweep's finished
 # trials at early_drop_epoch (top-k); the first early_drop_top_k trials always run fully.
 program: src/cross_validation_sweep.py

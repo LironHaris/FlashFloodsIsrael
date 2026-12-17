@@ -34,16 +34,16 @@ run_dir/experiment_name/<run_id>/: fold_{j}/ (best_model.pt, normalization
 stats, config) and cv_summary.json.
 
 Usage:
-  wandb sweep configs/sweep_crossval.yaml                       # register sweep, prints SWEEP_ID
-  FLASHFLOODS_CONFIG=configs/cross_val_0_3.yml \\
-  FLASHFLOODS_SWEEP_CONFIG=configs/sweep_crossval.yaml wandb agent <SWEEP_ID>
-  (on the cluster: sbatch cluster/run_cv_sweep.sh <SWEEP_ID> <config> configs/sweep_crossval.yaml)
+  wandb sweep configs/model0/sweep_crossval.yaml                       # register sweep, prints SWEEP_ID
+  FLASHFLOODS_CONFIG=configs/model0/cross_val_0_3.yml \\
+  FLASHFLOODS_SWEEP_CONFIG=configs/model0/sweep_crossval.yaml wandb agent <SWEEP_ID>
+  (on the cluster: sbatch cluster/run_cv_sweep.sh <SWEEP_ID> <config> configs/model0/sweep_crossval.yaml)
 
 Standalone mode (no sweep): run the k folds with a config's own fixed
 hyperparameters, early drop off - e.g. to re-estimate avg_best_epoch over a full
-epoch budget (configs/cv_epochs_0_*.yml set early_stop_patience empty = disabled):
-  python src/cross_validation_sweep.py --config configs/cv_epochs_0_3.yml [--epochs N]
-  (on the cluster: sbatch cluster/run_cv_epochs.sh configs/cv_epochs_0_3.yml)
+epoch budget (configs/model0/cv_epochs_0_*.yml set early_stop_patience empty = disabled):
+  python src/cross_validation_sweep.py --config configs/model0/cv_epochs_0_3.yml [--epochs N]
+  (on the cluster: sbatch cluster/run_cv_epochs.sh configs/model0/cv_epochs_0_3.yml)
 """
 
 import argparse
@@ -78,9 +78,9 @@ def run_cv_trial(config_path=None, epochs=None):
     if config_path is None:
         # Same agent conventions as run_sweep.py: hyperparameters arrive via
         # wandb.config, the base config / sweep YAML paths via environment variables.
-        base_config_path = os.environ.get('FLASHFLOODS_CONFIG', 'configs/config.yml')
+        base_config_path = os.environ.get('FLASHFLOODS_CONFIG', 'configs/model0/config.yml')
         base_config = load_config(base_config_path)
-        sweep_config_path = os.environ.get('FLASHFLOODS_SWEEP_CONFIG', 'configs/sweep_crossval.yaml')
+        sweep_config_path = os.environ.get('FLASHFLOODS_SWEEP_CONFIG', 'configs/model0/sweep_crossval.yaml')
         sweep_config = load_config(sweep_config_path)
 
         api_key = base_config.get('wandb_api_key')
