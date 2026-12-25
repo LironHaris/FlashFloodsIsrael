@@ -1,14 +1,17 @@
 # Basin-average radar ("INCA") rain - src/rain_INCA_preprocessing.py
 # Each product under inca_products is processed separately into 10-min and hourly basin series.
-# Runs on h2o (where the IMS data are), from /home/lironha/FlashFloodsIsrael:
-#   sbatch cluster/run_rain_INCA_preprocessing.sh [config] [product]
+# Runs on h2o (where the IMS data are), from /data42/hydrolab/lironha/FlashFloodsIsrael (no Slurm on h2o):
 #   nohup bash cluster/run_rain_INCA_preprocessing.sh [config] [product] > runs/inca_rain.log 2>&1 &
-# One-hour map check (no series): python src/rain_INCA_preprocessing.py --product composite --map-hour '2020-01-08 10:00'
+# One-hour map check (no series): python src/rain_INCA_preprocessing.py --product inca_archive --map-hour '2020-01-08 10:00'
+# Compare products afterwards: python src/inca_analysis.py --compare
 
 # --- Products ---
 # rain_dir: root searched recursively (plain files and members of uncompressed .tar archives).
 # file_regex: file name to use; group 1 = the 12-digit UTC stamp (END of the 10-min interval).
 # start_date / end_date (UTC): empty = first / last file found. The timeline is extended to whole hours.
+# file_subdir (optional): for a YYYY/MM/DD/<many sub-folders> layout, the sub-folder inside each day folder that
+#   holds the files (e.g. RM, or a/b for a deeper one); the other sub-folders are not scanned. '.' = files are in the
+#   day folder itself (none of its sub-folders is scanned). Empty = scan all.
 inca_products:
   rainmaps:
     rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/RainMaps/RAINMAPS_DATABASE_LEVEL_85_tar  # <year>_data.tar.gz, streamed
@@ -20,9 +23,16 @@ inca_products:
     file_regex: '^RMcomp_(\d{12})\.asc\.gz$'              # RM variable only (not PAcomp_ / RRcomp_)
     start_date:
     end_date:
+  inca_archive:                                            # unified IMS archive (RM_level85_, 2010-2025)
+    rain_dir: /data42/hydrolab/Data/DataFromIMSApril2026/INCA_RAIN_ARCHIVE   # YYYY/MM/DD/<sub-folders>/
+    file_regex: '^RM_level85_(\d{12})\.asc\.gz$'
+    file_subdir: '.'                                       # RM files sit directly in YYYY/MM/DD: skip its sub-folders
+    start_date:
+    end_date:
 
 basin_shapes_file: ./data/raw/shapefiles/il/il_basin_shapes.shp   # gauge_id + polygon, EPSG:4326
 basemap_file: ./data/raw/shapefiles/natural_earth/ne_10m_countries_israel_region.shp  # borders on the maps
+station_attributes_file: ./data/raw/static/attributes_other_il.csv  # gauge_id, gauge_name, gauge_lat, gauge_lon (inca_analysis.py)
 
 # --- Radar grid (TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/radar_lonlat.py) ---
 # Regular 1 km grid in Israeli TM (EPSG:2039) centred on the radar; row 0 = north, col 0 = west.
@@ -38,11 +48,11 @@ radar_lon_file: ./TOOLS_FOR_READING_INCA_2026/INCA_PRECIPITATION_COORDS/RADlon.a
 # Cell values below this (mm / 10 min) are set to 0. IMS scripts use 0.05; 0 keeps the raw values.
 rain_threshold_mm: 0.0
 
-# --- Output (about 3 GB per product for the full record) - on /data42: /home on h2o is full ---
+# --- Output (about 3 GB per product for the full record), relative to the project folder on /data42 ---
 # <processed_inca_rain_dir>/<product>/10min/<gauge_id>.csv and .../hourly/<gauge_id>.csv
-processed_inca_rain_dir: /data42/hydrolab/lironha/inca_rain/inca_rain_timeseries
-# <inca_reports_dir>/<product>/: NaN reports, maps, weights, file prefixes
-inca_reports_dir: /data42/hydrolab/lironha/inca_rain/reports
+processed_inca_rain_dir: ./inca_rain/inca_rain_timeseries
+# <inca_reports_dir>/<product>/: NaN reports, maps, weights, file prefixes; <inca_reports_dir>/compare/: comparisons
+inca_reports_dir: ./inca_rain/reports
 
 # Worker processes reading the grid files (0 = SLURM_CPUS_PER_TASK, else all CPUs). h2o is shared: keep it modest.
 num_workers: 16

@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=inca_rain_preprocess
-#SBATCH --output=/home/lironha/FlashFloodsIsrael/runs/inca_rain_preprocess_%j.out
-#SBATCH --error=/home/lironha/FlashFloodsIsrael/runs/inca_rain_preprocess_%j.err
+#SBATCH --output=/data42/hydrolab/lironha/FlashFloodsIsrael/runs/inca_rain_preprocess_%j.out
+#SBATCH --error=/data42/hydrolab/lironha/FlashFloodsIsrael/runs/inca_rain_preprocess_%j.err
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=32G
 #SBATCH --time=48:00:00
@@ -10,7 +10,7 @@
 # Works with or without Slurm (#SBATCH lines are plain comments for bash):
 #   sbatch cluster/run_rain_INCA_preprocessing.sh [config] [product]
 #   nohup bash cluster/run_rain_INCA_preprocessing.sh [config] [product] > runs/inca_rain.log 2>&1 &
-# product: rainmaps | composite | all (default all). Run from /home/lironha/FlashFloodsIsrael.
+# product: rainmaps | composite | inca_archive | all (default all). Run from /data42/hydrolab/lironha/FlashFloodsIsrael.
 # Environment overrides: CONDA_ENV (conda env to activate; default: the python on PATH), CONDA_SH.
 
 PROJECT_DIR="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"

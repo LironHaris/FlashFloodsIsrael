@@ -160,7 +160,7 @@ def _is_tar(name):
     return name.endswith(TAR_SUFFIXES)
 
 
-def build_file_index(root, file_regex, only_subdir=None):
+def build_file_index(root, file_regex, only_subdir=None, file_subdir=None, years=None):
     """
     Index every radar file under root whose name matches file_regex (group 1 = 12-digit UTC stamp).
     A source is a path (plain file) or (archive_path, data_offset, size) for a member of an uncompressed tar.
@@ -169,6 +169,10 @@ def build_file_index(root, file_regex, only_subdir=None):
     Returns (index {Timestamp: source}, prefix Counter of all *<stamp>.asc.gz names seen, n_duplicates,
              list of compressed archive paths).
     only_subdir: walk only root/only_subdir when it exists (fast look-up of one day).
+    file_subdir: for the YYYY/MM/DD/<sub-folders> layout, descend inside each day folder only into this
+                 sub-path (e.g. 'RM' or 'RADAR/RM'); other day sub-folders are skipped. '.' = the files are in
+                 the day folder itself (no day sub-folder is scanned). None = walk everything.
+    years: (first, last) - skip top-level YYYY folders outside this range. None = all years.
     """
     pattern = re.compile(file_regex)
     index, prefixes, duplicates = {}, Counter(), 0
@@ -194,7 +198,15 @@ def build_file_index(root, file_regex, only_subdir=None):
     if not os.path.isdir(walk_root):
         raise FileNotFoundError(f"rain_dir does not exist: {walk_root}")
 
-    for dirpath, _, files in os.walk(walk_root):
+    sub_parts = [p for p in str(file_subdir).replace('\\', '/').split('/') if p and p != '.'] if file_subdir else []
+    for dirpath, dirnames, files in os.walk(walk_root):
+        rel = os.path.relpath(dirpath, root)
+        depth = 0 if rel == '.' else len(rel.split(os.sep))
+        if depth == 0 and years:
+            dirnames[:] = [d for d in dirnames
+                           if not (len(d) == 4 and d.isdigit()) or years[0] <= int(d) <= years[1]]
+        if file_subdir and 3 <= depth:
+            dirnames[:] = [d for d in dirnames if depth < 3 + len(sub_parts) and d == sub_parts[depth - 3]]
         for name in sorted(files):
             path = os.path.join(dirpath, name)
             if _is_tar(name):
@@ -209,6 +221,21 @@ def build_file_index(root, file_regex, only_subdir=None):
                 add(name, path)
 
     return index, prefixes, duplicates, sorted(compressed_tars)
+
+
+def product_years(pcfg):
+    """(first, last) calendar years of the configured period (+1 at the end: Jan 1 00:00 closes the last hour)."""
+    if not (pcfg.get('start_date') or pcfg.get('end_date')):
+        return None
+    y0 = pd.Timestamp(pcfg['start_date']).year if pcfg.get('start_date') else 0
+    y1 = pd.Timestamp(pcfg['end_date']).year + 1 if pcfg.get('end_date') else 9999
+    return (y0, y1)
+
+
+def index_product(pcfg, only_subdir=None, years=None):
+    """build_file_index with the product's regex and optional file_subdir."""
+    return build_file_index(pcfg['rain_dir'], pcfg['file_regex'], only_subdir=only_subdir,
+                            file_subdir=pcfg.get('file_subdir'), years=years)
 
 
 def _stamp_of(name, pattern):
@@ -504,9 +531,9 @@ def run_map_hour(config, product, hour_end):
     hour_end = pd.Timestamp(hour_end).ceil('h')
     day_dir = (hour_end - STEP).strftime('%Y/%m/%d')     # fast path for the YYYY/MM/DD layout
     threshold = float(config.get('rain_threshold_mm') or 0)
-    index, _, _, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'], only_subdir=day_dir)
+    index, _, _, archives = index_product(pcfg, only_subdir=day_dir)
     if not any(s in index for s in hour_window(hour_end)):      # other layout / tars: full index
-        index, _, _, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
+        index, _, _, archives = index_product(pcfg, years=((hour_end - STEP).year, hour_end.year))
     if archives and not any(s in index for s in hour_window(hour_end)):
         print(f"[{product}] reading the hour from {len(archives)} compressed archive(s) ...")
         index = fetch_grids_from_archives(archives, pcfg['file_regex'], hour_window(hour_end), grid.n, threshold)
@@ -522,8 +549,9 @@ def process_product(config, product):
     os.makedirs(dir_hourly, exist_ok=True)
 
     # File index + which file-name prefixes (variables / durations) exist under the root
-    print(f"[{product}] indexing {pcfg['rain_dir']} (regex {pcfg['file_regex']}) ...")
-    index, prefixes, duplicates, archives = build_file_index(pcfg['rain_dir'], pcfg['file_regex'])
+    sub = f", sub-folder {pcfg['file_subdir']}" if pcfg.get('file_subdir') else ''
+    print(f"[{product}] indexing {pcfg['rain_dir']} (regex {pcfg['file_regex']}{sub}) ...")
+    index, prefixes, duplicates, archives = index_product(pcfg, years=product_years(pcfg))
     n_workers = int(config.get('num_workers') or 0) or int(os.environ.get('SLURM_CPUS_PER_TASK', os.cpu_count() or 1))
     pool = ProcessPoolExecutor(max_workers=n_workers, initializer=_init_worker,
                                initargs=(weights, grid.n, threshold))
@@ -533,8 +561,7 @@ def process_product(config, product):
     if archives and (pcfg.get('start_date') or pcfg.get('end_date')):
         # archives named <year>_... : stream only the years inside the requested period (+ the next one, which
         # can hold the stamp Jan 1 00:00 closing the last hour)
-        y0 = pd.Timestamp(pcfg['start_date']).year if pcfg.get('start_date') else 0
-        y1 = pd.Timestamp(pcfg['end_date']).year + 1 if pcfg.get('end_date') else 9999
+        y0, y1 = product_years(pcfg)
         def _in_period(a):
             m = re.match(r'(\d{4})', os.path.basename(a))
             return m is None or y0 <= int(m.group(1)) <= y1
