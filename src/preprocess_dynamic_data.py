@@ -93,9 +93,15 @@ def _interpolate_short_rain_gaps(rain_series, max_gap_steps):
     return result
 
 
-def resample_to_hourly(df):
+def resample_to_hourly(df, closed='left', label='left'):
     """
-    Resample raw data to hourly resolution. An hour's flow or rain value is only
+    Resample raw data to hourly resolution. closed/label are passed to
+    pandas resample (config 'hourly_resample'; default left/left = today's
+    baseline: hour 17:00 = readings 17:00..17:50). With closed='right',
+    label='left', hour 18:00 = readings 18:10..19:00, i.e. 18:00-18:59 when
+    each 10-min reading closes its interval (the radar convention).
+
+    An hour's flow or rain value is only
     computed when every raw sub-hourly reading in that hour is present and non-NaN;
     otherwise the result is NaN. This avoids pandas' default aggregation behavior,
     which would otherwise fabricate a plausible-looking value from incomplete data:
@@ -119,12 +125,31 @@ def resample_to_hourly(df):
         return np.nan if len(s) == 0 or s.isna().any() else s.mean()
 
     # Standardized to use 'hourly_precipitation' as the core dynamic feature name
-    resampled = df.resample('h', closed='left', label='left').agg({
+    resampled = df.resample('h', closed=closed, label=label).agg({
         'Flow_m3_sec': strict_mean,
         'mean_rain': strict_sum
     })
     resampled = resampled.rename(columns={'mean_rain': 'hourly_precipitation'})
     return resampled
+
+def load_radar_hourly(radar_cfg, basin_id, index):
+    """
+    The basin's radar hourly rain (rain_INCA_preprocessing.py hourly/<gauge_id>.csv,
+    columns date, mean_rain, ...) on the given hourly index. With
+    stamp_is_hour_end (default True, how that script writes it) the row stamped
+    19:00 covers 18:00-19:00, so it is relabelled 18:00 to match
+    resample(closed='right', label='left'). A missing file or hour gives NaN.
+    """
+    path = os.path.join(radar_cfg['series_dir'], f"{basin_id}.csv")
+    if not os.path.exists(path):
+        tqdm.write(f"WARNING: no radar series for {basin_id} ({path}): rain is all NaN")
+        return np.full(len(index), np.nan)
+    col = radar_cfg.get('column', 'mean_rain')
+    r = pd.read_csv(path, usecols=['date', col], parse_dates=['date'])
+    if radar_cfg.get('stamp_is_hour_end', True):
+        r['date'] = r['date'] - pd.Timedelta(hours=1)
+    return r.set_index('date')[col].reindex(index).to_numpy()
+
 
 # --------------------------------------------------------------------------------
 # 2. Alignment Function
@@ -254,6 +279,23 @@ def process_dynamic_data(config):
     availability_records = []
     csv_files = [f for f in os.listdir(input_dir) if f.endswith('.csv')]
 
+    # Optional: process only the basins listed in only_basins_file (e.g. model 2
+    # restricted to model 0's basins). Listed basins missing from the raw folder
+    # or excluded below are reported at the end.
+    only_basins = None
+    if config.get('only_basins_file'):
+        with open(config['only_basins_file'], encoding='utf-8') as f:
+            only_basins = {l.strip() for l in f if l.strip()}
+        csv_files = [f for f in csv_files if f.replace('.csv', '') in only_basins]
+        print(f"only_basins_file: processing {len(csv_files)} of {len(only_basins)} listed basins")
+
+    hr = config.get('hourly_resample') or {}
+    resample_closed, resample_label = hr.get('closed', 'left'), hr.get('label', 'left')
+    print(f"Hourly resample: closed='{resample_closed}', label='{resample_label}'")
+    radar = config.get('radar_rain')
+    if radar:
+        print(f"Rain source: radar series in {radar['series_dir']} (gauge rain is replaced)")
+
     # Run the pipeline on each file
     for file_name in tqdm(csv_files, desc="Processing Gauges", unit="file"):
         basin_id = file_name.replace('.csv', '')
@@ -265,7 +307,9 @@ def process_dynamic_data(config):
         raw_df = pd.read_csv(os.path.join(input_dir, file_name))
 
         # Step 1: Resample to hourly resolution
-        hourly_df = resample_to_hourly(raw_df)
+        hourly_df = resample_to_hourly(raw_df, resample_closed, resample_label)
+        if radar:
+            hourly_df['hourly_precipitation'] = load_radar_hourly(radar, basin_id, hourly_df.index)
         
         # Step 2: Extract the earliest available dynamic timestamp specific to this basin
         # This replaces the hardcoded global START_DATE to ensure no historical data is discarded
@@ -344,6 +388,10 @@ def process_dynamic_data(config):
     # decided inside create_basin_splits from each basin's own per-split
     # combined_availability_pct - a basin may appear in multiple lists, or none.
     included_records = [r for r in availability_records if not r['excluded']]
+    if only_basins is not None:
+        missing = sorted(only_basins - {r['gauge_id'] for r in included_records})
+        if missing:
+            print(f"WARNING: {len(missing)} basin(s) from only_basins_file have no processed CSV: {missing}")
     basin_lists_dir = os.path.dirname(config['train_basin_file'])
     os.makedirs(basin_lists_dir, exist_ok=True)
     bs.create_basin_splits(included_records, basin_lists_dir, config['min_combined_availability_pct'])

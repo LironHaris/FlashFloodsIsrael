@@ -75,20 +75,25 @@ def test_periods(config):
 def non_test_periods(config):
     """
     The non-test pool as (start, end) datetime strings: everything from each
-    basin's own first record (open start = None) through
-    config['record_end_date'], minus the test period(s) - each piece ends the
-    hour before a test period starts / starts the hour after one ends.
+    basin's own first record (open start = None) - or from
+    config['record_start_date'] when set - through config['record_end_date'],
+    minus the test period(s) - each piece ends the hour before a test period
+    starts / starts the hour after one ends. A piece that would be empty (e.g.
+    a test period starting at record_start_date) is dropped.
     Preprocessing only distinguishes test vs non-test - training/CV configs
     decide how the non-test years are used.
     """
     one_hour = pd.Timedelta(hours=1)
     fmt = '%Y-%m-%d %H:%M:%S'
     record_end = pd.Timestamp(config['record_end_date'])
+    record_start = config.get('record_start_date')
     periods = []
-    piece_start = None
+    piece_start = pd.Timestamp(record_start).strftime(fmt) if record_start else None
     for s, e in test_periods(config):
         test_start, test_end = pd.Timestamp(s), pd.Timestamp(e)
-        periods.append((piece_start, (test_start - one_hour).strftime(fmt)))
+        piece_end = test_start - one_hour
+        if piece_start is None or pd.Timestamp(piece_start) <= piece_end:
+            periods.append((piece_start, piece_end.strftime(fmt)))
         piece_start = (test_end + one_hour).strftime(fmt)
     if piece_start is None or record_end > pd.Timestamp(piece_start) - one_hour:
         periods.append((piece_start, record_end.strftime(fmt)))
